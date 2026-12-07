@@ -1,0 +1,26 @@
+# Copy this into .github/workflows/grok-pr-review.yml in the repository you want reviewed.
+# Replace <commit-sha> with a commit or release tag of winter6563-art/grok-pr-review-action.
+# Create an Actions secret named XAI_API_KEY. Do not put the key in this file.
+
+name: Grok PR review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: grok-pr-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Review with Grok
+        uses: winter6563-art/grok-pr-review-action@<commit-sha>
+        with:
+          xai-api-key: ${{ secrets.XAI_API_KEY }}

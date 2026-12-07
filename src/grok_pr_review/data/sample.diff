@@ -1,0 +1,33 @@
+diff --git a/notify.py b/notify.py
+new file mode 100644
+index 0000000..a1b2c3d
+--- /dev/null
++++ b/notify.py
+@@ -0,0 +1,14 @@
++import subprocess
++from urllib.parse import urlparse
++
++
++def post_webhook(url: str, payload: str, token: str) -> None:
++    parsed = urlparse(url)
++    if parsed.scheme != "https":
++        raise ValueError("webhook URL must use https")
++    command = (
++        f"curl --fail --header 'Authorization: Bearer {token}' "
++        f"--data '{payload}' {url}"
++    )
++    subprocess.run(command, shell=True, check=True)
+diff --git a/test_notify.py b/test_notify.py
+new file mode 100644
+index 0000000..b2c3d4e
+--- /dev/null
++++ b/test_notify.py
+@@ -0,0 +1,8 @@
++import pytest
++
++from notify import post_webhook
++
++
++def test_rejects_http():
++    with pytest.raises(ValueError):
++        post_webhook("http://example.test/hook", "{}", "secret")

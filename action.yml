@@ -1,0 +1,86 @@
+name: Grok PR Review
+description: Advisory pull request review with the xAI Grok SDK. Posts a comment; does not approve or merge.
+author: winter6563-art
+
+branding:
+  icon: message-square
+  color: blue
+
+inputs:
+  xai-api-key:
+    description: >
+      xAI API key. Pass the XAI_API_KEY secret. Falls back to the XAI_API_KEY
+      environment variable. Required unless mode is fixture.
+    required: false
+  github-token:
+    description: Token used to read the pull request diff and post an advisory comment.
+    required: false
+    default: ${{ github.token }}
+  model:
+    description: Grok model id passed to the xAI SDK.
+    required: false
+    default: grok-4.7
+  mode:
+    description: >
+      review posts a comment, dry-run prints a live review, fixture prints the
+      checked-in example and does not call the API.
+    required: false
+    default: review
+  language:
+    description: Language of the review prose. The advisory banner stays in English.
+    required: false
+    default: English
+  max-diff-chars:
+    description: Maximum number of diff characters included in the prompt.
+    required: false
+    default: "80000"
+  timeout-seconds:
+    description: >
+      Timeout in seconds for the Grok request. grok-4.7 is a reasoning model;
+      raise this if a review is cut off.
+    required: false
+    default: "300"
+  skip-drafts:
+    description: Skip pull requests that are still drafts.
+    required: false
+    default: "true"
+  pull-request-number:
+    description: Pull request number. Defaults to the pull_request event.
+    required: false
+    default: ""
+  repository:
+    description: owner/name. Defaults to the workflow repository.
+    required: false
+    default: ""
+  diff-file:
+    description: Read this diff instead of calling the GitHub API.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Select Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install grok-pr-review-action
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --no-cache-dir "${{ github.action_path }}"
+
+    - name: Review pull request
+      shell: bash
+      env:
+        GROK_PR_API_KEY_INPUT: ${{ inputs.xai-api-key }}
+        GROK_PR_GITHUB_TOKEN: ${{ inputs.github-token }}
+        GROK_PR_MODEL: ${{ inputs.model }}
+        GROK_PR_MODE: ${{ inputs.mode }}
+        GROK_PR_LANGUAGE: ${{ inputs.language }}
+        GROK_PR_MAX_DIFF_CHARS: ${{ inputs.max-diff-chars }}
+        GROK_PR_TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+        GROK_PR_SKIP_DRAFTS: ${{ inputs.skip-drafts }}
+        GROK_PR_PULL_NUMBER: ${{ inputs.pull-request-number }}
+        GROK_PR_REPOSITORY: ${{ inputs.repository }}
+        GROK_PR_DIFF_FILE: ${{ inputs.diff-file }}
+      run: python -m grok_pr_review
