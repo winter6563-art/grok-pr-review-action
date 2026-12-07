@@ -1,3 +1,5 @@
+![Grok PR Review](docs/banner.png)
+
 # Grok PR Review
 
 A GitHub Action other repositories can install. On a pull request it reads the diff, asks Grok through the official [xAI Python SDK](https://docs.x.ai), and posts one comment. The comment covers risks, concrete suggestions, and what looks sound. It does not approve the pull request, and it does not merge it. Findings do not fail the check.
