@@ -1,4 +1,6 @@
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 from grok_pr_review.config import DEFAULT_MODEL
@@ -19,10 +21,38 @@ def test_readme_is_bilingual_and_shows_how_to_install() -> None:
     assert "winter6563-art/grok-pr-review-action@<commit-sha>" in readme
     assert "XAI_API_KEY" in readme
     assert "--mode fixture" in readme
+    assert "Offline fixture demo" in readme
+    assert "examples/fixture-demo.txt" in readme
+    assert "离线 fixture 演示" in readme
+    assert "xai-api-key" in readme
     assert "building-with-grok" in readme
     assert "does not approve" in readme
     assert "不会批准" in readme
     assert "MIT" in readme
+
+
+def test_fixture_demo_file_is_the_keyless_command_output() -> None:
+    env = os.environ.copy()
+    for name in (
+        "XAI_API_KEY",
+        "GROK_PR_API_KEY_INPUT",
+        "GITHUB_TOKEN",
+        "GROK_PR_GITHUB_TOKEN",
+        "GH_TOKEN",
+    ):
+        env.pop(name, None)
+    env["PYTHONPATH"] = str(ROOT / "src")
+    result = subprocess.run(
+        [sys.executable, "-m", "grok_pr_review", "--mode", "fixture"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == ""
+    assert result.stdout == _text("examples/fixture-demo.txt")
 
 
 def test_example_review_matches_the_sample_diff() -> None:

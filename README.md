@@ -4,9 +4,9 @@ A GitHub Action other repositories can install. On a pull request it reads the d
 
 This is a different tool from [building-with-grok](https://github.com/winter6563-art/building-with-grok). That project is a local multi-agent workbench: configurable roles share a workspace on your machine. This one is a single review step that runs inside GitHub Actions.
 
-## Review this repository without a key
+## Offline fixture demo
 
-No API key is required to read the sample or to run the tests.
+No API key is required. Fixture mode is the local demo.
 
 ```bash
 python -m venv .venv
@@ -16,7 +16,9 @@ python -m grok_pr_review --mode fixture
 python -m pytest
 ```
 
-`python -m grok_pr_review --mode fixture` prints the checked-in example and exits 0. It does not call xAI and it does not post anything. The same text is in [`src/grok_pr_review/data/example-review.md`](src/grok_pr_review/data/example-review.md). The diff it discusses is [`src/grok_pr_review/data/sample.diff`](src/grok_pr_review/data/sample.diff). That pair is an illustrative record, not a live response.
+`python -m grok_pr_review --mode fixture` prints the checked-in example and exits 0. It does not call xAI and it does not post anything. The command output is saved in [`examples/fixture-demo.txt`](examples/fixture-demo.txt). The review body is [`src/grok_pr_review/data/example-review.md`](src/grok_pr_review/data/example-review.md). The diff it discusses is [`src/grok_pr_review/data/sample.diff`](src/grok_pr_review/data/sample.diff). That pair is an illustrative record, not a live response.
+
+Fixture mode is for this demo. A review of a pull request still needs a key, from the `xai-api-key` input or from `XAI_API_KEY`. A missing or blank key exits 2, before any GitHub or xAI request.
 
 GitHub Actions runs the same pytest suite on Python 3.11, 3.12, and 3.13, then runs the fixture command with an empty key. The workflow [`.github/workflows/fixture.yml`](.github/workflows/fixture.yml) runs this action in fixture mode on pull requests, so the Action wiring is exercised without a secret.
 
@@ -115,6 +117,7 @@ The suite covers the missing-key stop, redaction, the COMMENT review payload, dr
 action.yml                 composite action
 src/grok_pr_review/        review runner and xAI SDK call
 src/grok_pr_review/data/   sample diff and example review
+examples/fixture-demo.txt  output of the offline fixture command
 examples/workflow.yml      workflow for other repositories
 .github/workflows/ci.yml   pytest on Python 3.11, 3.12, and 3.13
 ```
@@ -129,7 +132,9 @@ MIT. See [LICENSE](LICENSE).
 
 [building-with-grok](https://github.com/winter6563-art/building-with-grok) 是在本机跑的多智能体工作台。这个仓库是另一类工具：装进 GitHub Actions 的单步审阅。
 
-**不需要密钥也能看**
+**离线 fixture 演示**
+
+不需要密钥。`fixture` 是本机演示。
 
 ```bash
 python -m venv .venv
@@ -139,7 +144,9 @@ python -m grok_pr_review --mode fixture
 python -m pytest
 ```
 
-`fixture` 会打印仓库里的示例评论，退出码是 0，不会请求 xAI，也不会发评论。示例在 `src/grok_pr_review/data/example-review.md`，对应的 diff 在 `src/grok_pr_review/data/sample.diff`。这是放进仓库的说明记录，不是现场接口返回。
+`python -m grok_pr_review --mode fixture` 打印仓库里的示例评论，退出码是 0，不会请求 xAI，也不会发评论。命令输出保存在 `examples/fixture-demo.txt`。评论正文在 `src/grok_pr_review/data/example-review.md`，对应的 diff 在 `src/grok_pr_review/data/sample.diff`。这是放进仓库的说明记录，不是现场接口返回。
+
+`fixture` 用来做这个演示。真正审阅拉取请求仍然需要密钥，从输入 `xai-api-key` 或环境变量 `XAI_API_KEY` 传入。密钥缺失或只有空白时，退出码是 2，并且在任何 GitHub 或 xAI 请求之前就停下来。
 
 CI 在 Python 3.11、3.12、3.13 上跑测试，并用空密钥再跑一次 `fixture`。`.github/workflows/fixture.yml` 会在本仓库的拉取请求上以 `fixture` 模式运行这个 Action。
 
