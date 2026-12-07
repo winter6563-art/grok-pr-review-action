@@ -1,0 +1,26 @@
+name: Fixture review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fixture-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the action
+        uses: actions/checkout@v4
+
+      - name: Print the checked-in example review
+        uses: ./
+        with:
+          mode: fixture

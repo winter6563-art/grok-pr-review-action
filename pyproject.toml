@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grok-pr-review-action"
+version = "1.0.0"
+description = "GitHub Action that posts an advisory pull request review using the official xAI Grok SDK."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["grok", "xai", "github-action", "pull-request", "review"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "xai-sdk>=1.21.0,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+grok-pr-review = "grok_pr_review.cli:cli_entry"
+
+[project.urls]
+Homepage = "https://github.com/winter6563-art/grok-pr-review-action"
+Documentation = "https://docs.x.ai"
+Repository = "https://github.com/winter6563-art/grok-pr-review-action"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["*.md", "*.diff"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
